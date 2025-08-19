@@ -1,0 +1,93 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="OrderDetails">
+    <!-- Attributes -->
+    <aura:attribute name="orderDetails" type="List" /> <!-- full list -->
+    <aura:attribute name="currentPageOrders" type="List" /> <!-- sliced list for current page -->
+    <aura:attribute name="fromDate" type="Date" />
+    <aura:attribute name="toDate" type="Date" />
+    <aura:attribute name="currentPage" type="Integer" default="1" />
+    <aura:attribute name="pageSize" type="Integer" default="10" />
+    <aura:attribute name="totalPages" type="Integer" />
+    
+
+    <!-- Init Handler -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <lightning:layout multipleRows="true">
+        <!-- Filter Inputs -->
+        <lightning:layoutItem size="12" padding="around-small">
+            <lightning:card title="Filter Orders">
+                <div class="slds-grid slds-gutters slds-p-around_small">
+                    <div class="slds-col">
+                        <lightning:input type="date" label="From Date" value="{!v.fromDate}" />
+                    </div>
+                    <div class="slds-col">
+                        <lightning:input type="date" label="To Date" value="{!v.toDate}" />
+                    </div>
+                    <div class="slds-col slds-align-bottom">
+                        <lightning:button label="Get Orders" variant="brand" onclick="{!c.getOrders}" />
+                    </div>
+                </div>
+            </lightning:card>
+        <lightning:card title="Order Details">
+        
+        <!-- Export button aligned with title -->
+        <aura:set attribute="actions">
+            <lightning:button 
+                label="Export to CSV" 
+                iconName="utility:download" 
+                class="slds-m-left_small"
+                onclick="{!c.exportToCSV}" 
+                variant="brand"/>
+        </aura:set>
+
+        <div class="slds-p-around_small">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                <thead>
+                    <tr class="slds-line-height_reset">
+                        <th scope="col"><div class="slds-truncate">Order Number</div></th>
+                        <th scope="col"><div class="slds-truncate">Order Date</div></th>
+                        <th scope="col"><div class="slds-truncate">Status</div></th>
+                        <th scope="col"><div class="slds-truncate">Type</div></th>
+                        <th scope="col"><div class="slds-truncate">User Name</div></th>
+                        <th scope="col"><div class="slds-truncate">Email</div></th>
+                        <th scope="col"><div class="slds-truncate">Phone</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <aura:if isTrue="{!v.currentPageOrders.length == 0}">
+                        <tr>
+                            <td colspan="7">
+                                <div class="slds-text-align_center slds-text-color_weak slds-p-around_medium">
+                                    No orders today
+                                </div>
+                            </td>
+                        </tr>
+                        <aura:set attribute="else">
+                            <aura:iteration items="{!v.currentPageOrders}" var="order">
+                                <tr>
+                                    <td><div class="slds-truncate">{!order.OrderNumber__c}</div></td>
+                                    <td><div class="slds-truncate">{!order.OrderDate__c}</div></td>
+                                    <td><div class="slds-truncate">{!order.OrderStatus__c}</div></td>
+                                    <td><div class="slds-truncate">{!order.OrderType__c}</div></td>
+                                    <td><div class="slds-truncate">{!order.userName__c}</div></td>
+                                    <td><div class="slds-truncate">{!order.userEmail__c}</div></td>
+                                    <td><div class="slds-truncate">{!order.userNumber__c}</div></td>
+                                </tr>
+                            </aura:iteration>
+                        </aura:set>
+                    </aura:if>
+                </tbody>
+            </table>
+
+            <!-- Pagination Controls -->
+            <div class="slds-m-top_medium slds-align_absolute-center">
+                <lightning:button label="Previous" onclick="{!c.previousPage}" disabled="{!v.currentPage == 1}" class="slds-m-right_small" />
+                <span>Page {!v.currentPage} of {!v.totalPages}</span>
+                <lightning:button label="Next" onclick="{!c.nextPage}" disabled="{!v.currentPage == v.totalPages}" class="slds-m-left_small" />
+            </div>
+        </div>
+    </lightning:card>
+</lightning:layoutItem>
+
+    </lightning:layout>
+</aura:component>

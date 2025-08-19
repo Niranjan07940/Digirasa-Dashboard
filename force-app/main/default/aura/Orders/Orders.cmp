@@ -1,0 +1,178 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="Orders">
+    <aura:attribute name="chartData" type="Map" />
+    <aura:attribute name="itemNames" type="List" />
+    <aura:attribute name="itemQuantities" type="List" />
+    <aura:attribute name="totalItemsSold" type="Decimal" />
+    <aura:attribute name="labels" type="List" />
+    <aura:attribute name="quantities" type="List" />
+    <aura:attribute name="totalItemsSoldtoday" type="Decimal" />
+    <aura:attribute name="todayRevenue" type="Decimal" />
+    <aura:attribute name="totalRevenue" type="Decimal" />
+    <aura:attribute name="totalOrders" type="Decimal" />
+    <aura:attribute name="userData" type="Object"/>
+    <aura:attribute name="topRevenueItems" type="Object[]" />
+    <aura:attribute name="orderDetails" type="List" />
+
+    <aura:attribute name="topUsers" type="List" />
+     <aura:attribute name="ordersByType" type="List" />
+    <aura:attribute name="chartInitialized" type="Boolean" default="false" />
+    <ltng:require scripts="{!$Resource.Charts}" afterScriptsLoaded="{!c.doInit}" />
+    <div class="slds-page-header slds-page-header_record-home slds-p-around_medium">
+    <div class="slds-grid slds-wrap slds-grid_align-spread slds-grid_vertical-align-center">
+        
+        <!-- Left Section: Header -->
+        <div class="slds-col">
+            <div class="slds-media">
+                <div class="slds-media__figure">
+                    
+                       <lightning:icon iconName="standard:orders" alternativeText="Orders" title="Orders" size="medium"/>
+
+                </div>
+                <div class="slds-media__body">
+                    <div class="slds-page-header__name">
+                        <div class="slds-page-header__name-title">
+                            <h1 class="slds-text-heading_medium slds-m-bottom_xx-small">
+                                <span>Digirasa</span>
+                                <span class="slds-page-header__title slds-truncate slds-m-left_small" title="Inventory">Order View</span>
+                            </h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+     
+    <c:OrderDashBoard1 count1="{!v.totalItemsSoldtoday}" count2="{!v.todayRevenue}" count3="{!v.totalRevenue}" count4="{!v.totalOrders}"/>
+    <!-- Replace these two with OrderCustomizable component -->
+<lightning:layout multipleRows="false">
+    <!-- Restaurant Order Dashboard (keep this as it is) -->
+    <lightning:layoutItem size="4" padding="around-small">
+        <lightning:card title="Restaurant Order Dashboard">
+            <div class="slds-p-around_medium" style="height: 400px;">
+                <canvas id="monthlyChart" lwc:dom="manual" style="height: 100%; width: 100%;"></canvas>
+            </div>
+        </lightning:card>
+    </lightning:layoutItem>
+
+    <!-- Replace the next two cards with single component -->
+    <lightning:layoutItem size="8" padding="around-small">
+        <c:OrderCustomizable/>
+    </lightning:layoutItem>
+</lightning:layout>
+
+<c:OrderDetails/>
+
+<!-- Add these two cards in a new row below -->
+<lightning:layout multipleRows="false">
+    <lightning:layoutItem size="8" padding="around-small">
+        
+    </lightning:layoutItem>
+</lightning:layout>
+<lightning:layout multipleRows="false">
+    <lightning:layoutItem size="4" padding="around-small">
+        <lightning:card title="Most Sold Items">
+            <div class="slds-p-around_medium" style="height: 400px;">
+                <canvas aura:id="topItemsChart" style="display: block; margin: auto; height: 100%; width: 100%;"></canvas>
+            </div>
+        </lightning:card>
+    </lightning:layoutItem>
+    <lightning:layoutItem size="4" padding="around-small">
+    <lightning:card title="Recent Sold Out Items" iconName="standard:contact">
+        <div class="slds-p-around_medium" style="height: 400px;">
+            <canvas id="recentTopItemsChart" lwc:dom="manual" style="height: 100%; width: 100%; display: block;"></canvas>
+        </div>
+    </lightning:card>
+    </lightning:layoutItem>
+    <lightning:layoutItem size="4" padding="around-small">
+        <lightning:card title="Order Status Distribution">
+              <div class="slds-p-around_medium">
+                 <canvas id="statusChart" style="max-width: 500px; max-height: 470px;"></canvas>
+              </div>
+            </lightning:card>
+    </lightning:layoutItem>
+    
+
+</lightning:layout>
+<!-- <c:OrderCustomizable/> -->
+    <lightning:layout multipleRows="false">
+        <lightning:layoutItem size="6" padding="around-small">
+    <lightning:card title="Top Users by Orders">
+        
+        <!-- Button aligned with title -->
+        <aura:set attribute="actions">
+            <lightning:button 
+                label="Export Top Users to CSV" 
+                iconName="utility:download"  
+                onclick="{!c.exportTopUsersToCSV}" 
+                variant="brand" 
+                class="slds-m-left_x-small" />
+        </aura:set>
+
+        <div class="slds-p-around_medium">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                <thead>
+                    <tr class="slds-line-height_reset">
+                        <th scope="col"><div class="slds-truncate">#</div></th>
+                        <th scope="col"><div class="slds-truncate">User Name</div></th>
+                        <th scope="col"><div class="slds-truncate">Email</div></th>
+                        <th scope="col"><div class="slds-truncate">Total Orders</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <aura:iteration items="{!v.topUsers}" var="user" indexVar="index">
+                        <tr>
+                            <th scope="row"><div class="slds-truncate">{!index + 1}</div></th>
+                            <td><div class="slds-truncate">{!user.name}</div></td>
+                            <td><div class="slds-truncate">{!user.email}</div></td>
+                            <td><div class="slds-truncate">{!user.totalOrders}</div></td>
+                        </tr>
+                    </aura:iteration>
+                </tbody>
+            </table>
+        </div>
+
+    </lightning:card>
+</lightning:layoutItem>
+
+        <lightning:layoutItem size="6" padding="around-small">
+    <lightning:card title="Orders by Type">
+        
+        <!-- Align Export button with title -->
+        <aura:set attribute="actions">
+            <lightning:button 
+                label="Export to CSV" 
+                iconName="utility:download" 
+                onclick="{!c.exportOrdersByTypeToCSV}" 
+                variant="brand"
+                class="slds-m-left_x-small" />
+        </aura:set>
+
+        <div class="slds-p-horizontal_small">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                <thead>
+                    <tr>
+                        <th scope="col"><div class="slds-truncate">Order Type</div></th>
+                        <th scope="col"><div class="slds-truncate">Order Count</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <aura:iteration items="{!v.ordersByType}" var="type">
+                        <tr>
+                            <td><div class="slds-truncate">{!type.type}</div></td>
+                            <td><div class="slds-truncate">{!type.count}</div></td>
+                        </tr>
+                    </aura:iteration>
+                </tbody>
+            </table>
+        </div>  
+
+    </lightning:card>
+</lightning:layoutItem>
+
+
+</lightning:layout>
+
+
+</aura:component>

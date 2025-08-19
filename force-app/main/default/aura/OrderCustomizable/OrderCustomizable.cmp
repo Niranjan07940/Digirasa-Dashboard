@@ -1,0 +1,37 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="OrdersCustomize">
+    <aura:attribute name="fromDate" type="Date" />
+    <aura:attribute name="toDate" type="Date" />
+    <aura:attribute name="revenueData" type="Object" />
+
+    <ltng:require scripts="{!$Resource.Charts}" afterScriptsLoaded="{!c.doInit}" />
+
+    <lightning:card title="Current Month Revenue">
+        <div class="slds-p-around_none">
+        <p class="slds-text-body_regular slds-m-around_none">
+            Adjust date values to get specific revenue with each day.
+        </p>
+    </div>
+
+
+        <div class="slds-p-around_medium" style="height: 400px;">
+            <!-- Inputs and Button on same line -->
+            <div class="slds-grid slds-gutters slds-m-bottom_medium">
+                <div class="slds-col">
+                    <lightning:input type="date" name="fromDate" label="From Date" value="{!v.fromDate}" />
+                </div>
+                <div class="slds-col">
+                    <lightning:input type="date" name="toDate" label="To Date" value="{!v.toDate}" />
+                </div>
+                <div class="slds-col slds-align-bottom">
+                    <lightning:button label="Get Revenue" onclick="{!c.getRevenueData}" variant="brand" />
+                </div>
+            </div>
+
+            <!-- Chart taking remaining vertical space -->
+            <div style="height: calc(100% - 70px);"> <!-- 70px is approx. height for inputs -->
+                <canvas id="customRevenueChart" lwc:dom="manual" style="height: 100%; width: 100%;"></canvas>
+            </div>
+            
+        </div>
+    </lightning:card>
+</aura:component>

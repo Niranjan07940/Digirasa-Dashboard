@@ -1,0 +1,247 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="GetTotalInventory">
+    <aura:attribute name="data" type="List"/>
+     <aura:attribute name="lowStock" type="List"/>
+    <aura:attribute name="outOfStock" type="List"/>
+    <aura:attribute name="inventoryStats" type="Map" />
+    <aura:attribute name="chartInitialized" type="Boolean" default="false" />
+    <aura:attribute name="expiredItems" type="Inventory__c[]"/>
+    <aura:attribute name="LowStockCount" type="Integer"/>
+    <aura:attribute name="NormalStock" type="Integer"/>
+    <aura:attribute name="CriticalStock" type="Integer"/>
+    <aura:attribute name="OutStock" type="Integer"/>
+    <aura:attribute name="allItems" type="Inventory__c[]"/>
+<aura:attribute name="currentPage" type="Integer" default="1"/>
+<aura:attribute name="pageSize" type="Integer" default="10"/>
+<aura:attribute name="paginatedItems" type="Inventory__c[]"/>
+<aura:attribute name="totalPages" type="Integer"/>
+
+
+<aura:attribute name="expiredCurrentPage" type="Integer" default="1"/>
+<aura:attribute name="expiredPageSize" type="Integer" default="9"/>
+<aura:attribute name="paginatedExpiredItems" type="Inventory__c[]"/>
+
+        <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+        <ltng:require scripts="{!$Resource.Charts}" afterScriptsLoaded="{!c.doInit}" />
+
+        <div class="slds-page-header slds-page-header_record-home slds-p-around_medium">
+        <div class="slds-page-header__row">
+            <div class="slds-page-header__col-title">
+                <div class="slds-media">
+                    <div class="slds-media__figure">
+                        <lightning:icon iconName="utility:queue" alternativeText="ContactTracing!" title="Digirasa" />    
+                    </div>
+                    <div class="slds-media__body">
+
+                        <div class="slds-page-header__name">
+                            <div class="slds-page-header__name-title">
+                                <h1>
+                                    <span>Digirasa</span>
+                                    <span class="slds-page-header__title slds-truncate" title="Invenory">Inventory View</span>
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <lightning:layout multipleRows="false">
+    
+    <!-- Inventory Chart -->
+    <lightning:layoutItem size="6" padding="around-small">
+        <lightning:card title="Inventory Value (Last 6 Months)">
+            <div class="slds-p-around_medium" style="max-width: 600px;">
+                <canvas id="inventoryBarChart" lwc:dom="manual" style="height: 300px;"></canvas>
+            </div>
+        </lightning:card>
+    </lightning:layoutItem>
+    <lightning:layoutItem size="6" padding="around-small">
+        <lightning:card title="Inventory Stock Health">
+             <div class="slds-p-around_medium">
+                   <canvas id="stockHealthChart" lwc:dom="manual"></canvas>
+             </div>
+        </lightning:card>
+        
+    </lightning:layoutItem>
+
+    
+</lightning:layout>
+<lightning:layout multipleRows="false">
+    <lightning:layoutItem size="12" padding="around-small">
+    <lightning:card title="All Inventory Items">
+        <lightning:button label="Export to CSV" iconName="utility:download" onclick="{!c.exportToCSV}" class="slds-m-left_small slds-float_right" variant="brand" />
+
+        <div class="slds-p-around_medium">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                <thead>
+                    <tr class="slds-line-height_reset">
+                        <th scope="col"><div class="slds-truncate">Batch Number</div></th>
+                        <th scope="col"><div class="slds-truncate">Inventory Id</div></th>
+                        <th scope="col"><div class="slds-truncate">Name</div></th>
+                        <th scope="col"><div class="slds-truncate">Quantity</div></th>
+                        <th scope="col"><div class="slds-truncate">UOM</div></th>
+                        <th scope="col"><div class="slds-truncate">Price</div></th>
+                        <th scope="col"><div class="slds-truncate">Warning Threshold</div></th>
+                        <th scope="col"><div class="slds-truncate">Critical Threshold</div></th>
+                        <th scope="col"><div class="slds-truncate">Expiry Date</div></th>
+                        <th scope="col"><div class="slds-truncate">Status</div></th>
+                        
+                        
+                    </tr>
+                </thead>
+                <tbody>
+    <aura:iteration items="{!v.paginatedItems}" var="item">
+        <!-- Out of Stock -->
+        <aura:if isTrue="{!item.quantity__c == 0}">
+            <tr>
+                <td><div class="slds-truncate">{!item.BatchNumber__c}</div></td>
+                <td><div class="slds-truncate">{!item.inventoryId__c}</div></td>
+                <td><div class="slds-truncate">{!item.inventoryName__c}</div></td>
+                <td><div class="slds-truncate">{!item.quantity__c}</div></td>
+                <td><div class="slds-truncate">{!item.uomName__c}</div></td>
+                <td><div class="slds-truncate">{!item.price__c}</div></td>
+                <td><div class="slds-truncate">{!item.warningThreshold__c}</div></td>
+                <td><div class="slds-truncate">{!item.criticalThreshold__c}</div></td>
+                <td><div class="slds-truncate">{!item.expiryDate__c}</div></td>
+                <td style="background-color: #fdecea;"><div class="slds-truncate">Out of Stock</div></td>
+            </tr>
+        <aura:set attribute="else">
+            <!-- Critical Stock -->
+            <aura:if isTrue="{!item.quantity__c &lt; item.criticalThreshold__c}">
+                <tr>
+                    <td><div class="slds-truncate">{!item.BatchNumber__c}</div></td>
+                    <td><div class="slds-truncate">{!item.inventoryId__c}</div></td>
+                    <td><div class="slds-truncate">{!item.inventoryName__c}</div></td>
+                    <td><div class="slds-truncate">{!item.quantity__c}</div></td>
+                    <td><div class="slds-truncate">{!item.uomName__c}</div></td>
+                    <td><div class="slds-truncate">{!item.price__c}</div></td>
+                    <td><div class="slds-truncate">{!item.warningThreshold__c}</div></td>
+                    <td><div class="slds-truncate">{!item.criticalThreshold__c}</div></td>
+                    <td><div class="slds-truncate">{!item.expiryDate__c}</div></td>
+                    <td style="background-color: #fff4e5;"><div class="slds-truncate">Critical Stock</div></td>
+                </tr>
+            <aura:set attribute="else">
+                <!-- Low Stock -->
+                <aura:if isTrue="{!item.quantity__c &lt; item.warningThreshold__c}">
+                    <tr>
+                        <td><div class="slds-truncate">{!item.BatchNumber__c}</div></td>
+                        <td><div class="slds-truncate">{!item.inventoryId__c}</div></td>
+                        <td><div class="slds-truncate">{!item.inventoryName__c}</div></td>
+                        <td><div class="slds-truncate">{!item.quantity__c}</div></td>
+                        <td><div class="slds-truncate">{!item.uomName__c}</div></td>
+                        <td><div class="slds-truncate">{!item.price__c}</div></td>
+                        <td><div class="slds-truncate">{!item.warningThreshold__c}</div></td>
+                        <td><div class="slds-truncate">{!item.criticalThreshold__c}</div></td>
+                        <td><div class="slds-truncate">{!item.expiryDate__c}</div></td>
+                        <td style="background-color: #fffbe6;"><div class="slds-truncate">Low Stock</div></td>
+                    </tr>
+                <aura:set attribute="else">
+                    <!-- Normal -->
+                    <tr>
+                        <td><div class="slds-truncate">{!item.BatchNumber__c}</div></td>
+                        <td><div class="slds-truncate">{!item.inventoryId__c}</div></td>
+                        <td><div class="slds-truncate">{!item.inventoryName__c}</div></td>
+                        <td><div class="slds-truncate">{!item.quantity__c}</div></td>
+                        <td><div class="slds-truncate">{!item.uomName__c}</div></td>
+                        <td><div class="slds-truncate">{!item.price__c}</div></td>
+                        <td><div class="slds-truncate">{!item.warningThreshold__c}</div></td>
+                        <td><div class="slds-truncate">{!item.criticalThreshold__c}</div></td>
+                        <td><div class="slds-truncate">{!item.expiryDate__c}</div></td>
+                        <td style="background-color: #e8f5e9;"><div class="slds-truncate">Normal</div></td>
+                    </tr>
+                </aura:set>
+                </aura:if>
+            </aura:set>
+            </aura:if>
+        </aura:set>
+        </aura:if>
+    </aura:iteration>
+</tbody>
+
+
+            </table>
+
+            <!-- Pagination -->
+            <div class="slds-m-top_medium slds-align_absolute-center">
+                <lightning:buttonIcon iconName="utility:chevronleft" onclick="{!c.previousPage}" variant="bare" disabled="{!v.currentPage == 1}" />
+                <span class="slds-p-horizontal_small">Page {!v.currentPage} of {!v.totalPages}</span>
+                <lightning:buttonIcon iconName="utility:chevronright" onclick="{!c.nextPage}" variant="bare" disabled="{!v.currentPage == v.totalPages}" />
+            </div>
+        </div>
+    </lightning:card>
+</lightning:layoutItem>
+
+
+</lightning:layout>
+
+
+
+<lightning:layout multipleRows="false">
+
+    <!-- Inventory Items -->
+    <lightning:layoutItem size="6" padding="around-small">
+          <lightning:card title="Items Added in Last 3 Days">
+              <div class="slds-p-around_medium" style="text-align:center;">
+                  <div style="max-height: 400px;">
+                    <canvas id="recentItemsChart" lwc:dom="manual" style="max-width: 100%;"></canvas>
+                </div>
+              </div>
+          </lightning:card>
+    </lightning:layoutItem>
+    <lightning:layoutItem size="6" padding="around-small">
+    <div class="slds-box slds-theme_default">
+
+        <!-- Header with Title and Export Button in Same Row -->
+        <lightning:layout class="slds-m-bottom_medium" horizontalAlign="spread">
+            <lightning:layoutItem>
+                <h2 class="slds-text-heading_medium">Expired Inventory Items</h2>
+            </lightning:layoutItem>
+            <lightning:layoutItem>
+                <lightning:button 
+                    label="Export Expired Items to CSV" 
+                    iconName="utility:download" 
+                    onclick="{!c.exportExpiredToCSV}" 
+                    variant="brand"
+                />
+            </lightning:layoutItem>
+        </lightning:layout>
+
+        <!-- Table -->
+        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout">
+            <thead>
+                <tr class="slds-line-height_reset">
+                    <th scope="col"><div class="slds-truncate" title="ID">ID</div></th>
+                    <th scope="col"><div class="slds-truncate" title="Name">Name</div></th>
+                    <th scope="col"><div class="slds-truncate" title="Quantity">Quantity</div></th>
+                    <th scope="col"><div class="slds-truncate" title="Expiry Date">Expiry Date</div></th>
+                </tr>
+            </thead>
+            <tbody>
+                <aura:iteration items="{!v.paginatedExpiredItems}" var="item">
+                    <tr>
+                        <td><div class="slds-truncate" title="{!item.inventoryId__c}">{!item.inventoryId__c}</div></td>
+                        <td><div class="slds-truncate" title="{!item.inventoryName__c}">{!item.inventoryName__c}</div></td>
+                        <td><div class="slds-truncate" title="{!item.quantity__c}">{!item.quantity__c}</div></td>
+                        <td><div class="slds-truncate" title="{!item.expiryDate__c}">{!item.expiryDate__c}</div></td>
+                    </tr>
+                </aura:iteration>
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="slds-m-top_medium slds-align_absolute-center">
+            <lightning:buttonIcon iconName="utility:chevronleft" variant="bare"
+                onclick="{!c.previousExpiredPage}" disabled="{!v.expiredCurrentPage == 1}" />
+            <span class="slds-p-horizontal_small">Page {!v.expiredCurrentPage}</span>
+            <lightning:buttonIcon iconName="utility:chevronright" variant="bare"
+                onclick="{!c.nextExpiredPage}" />
+        </div>
+
+    </div>
+</lightning:layoutItem>
+
+
+</lightning:layout>
+<c:InventoryReport/>
+    
+</aura:component>

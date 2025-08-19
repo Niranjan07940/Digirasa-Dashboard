@@ -1,0 +1,11 @@
+.THIS .row-critical {
+    background-color: #f8d7da; /* light red */
+}
+
+.THIS .row-warning {
+    background-color: #fff3cd; /* light orange */
+}
+
+.THIS .row-normal {
+    background-color: #fef9e7; /* light yellow */
+}

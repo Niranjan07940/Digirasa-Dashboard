@@ -1,0 +1,25 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="LoginController">
+    <aura:attribute name="username" type="String" />
+    <aura:attribute name="password" type="String" />
+    <aura:attribute name="errorMessage" type="String" />
+    <aura:attribute name="isLoading" type="Boolean" default="false" /> 
+
+
+    <div class="login-form">
+        <lightning:input label="Username" value="{!v.username}" />
+        <lightning:input label="Password" value="{!v.password}" type="password" />
+        
+        <lightning:button label="Login" 
+                          onclick="{!c.doLogin}" 
+                          variant="brand"
+                          disabled="{!v.isLoading}"/> <aura:if isTrue="{!v.isLoading}">
+            <lightning:spinner alternativeText="Logging in..." size="small" class="slds-m-left_small"/>
+        </aura:if>
+        
+        <aura:if isTrue="{!not(empty(v.errorMessage))}">
+            <p class="slds-m-top_medium slds-text-color_error">{!v.errorMessage}</p>
+        </aura:if>
+    </div>
+
+
+</aura:component>

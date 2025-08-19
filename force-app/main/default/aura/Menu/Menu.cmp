@@ -1,0 +1,205 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="MenuData">
+    <aura:attribute name="totalMenus" type="Integer"/>
+    <aura:attribute name="activeMenus" type="Integer"/>
+    <aura:attribute name="inactiveMenus" type="Integer"/>
+    <aura:attribute name="menusWithActiveCategories" type="Integer"/>
+    <aura:attribute name="menusWithInactiveCategories" type="Integer"/>
+    <aura:attribute name="totalCategories" type="Integer"/>
+    <aura:attribute name="totalItems" type="Integer"/>
+    <aura:attribute name="tagList" type="List"/>
+
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+
+      <div class="slds-page-header slds-page-header_record-home slds-p-around_medium">
+        <div class="slds-page-header__row">
+            <div class="slds-page-header__col-title">
+                <div class="slds-media">
+                    <div class="slds-media__figure">
+                        <lightning:icon iconName="utility:queue" alternativeText="ContactTracing!" title="Digirasa" />    
+                    </div>
+                    <div class="slds-media__body">
+
+                        <div class="slds-page-header__name">
+                            <div class="slds-page-header__name-title">
+                                <h1>
+                                    <span>Digirasa</span>
+                                    <span class="slds-page-header__title slds-truncate" title="Invenory">Menu View</span>
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <div class="slds-grid slds-wrap slds-p-around_medium slds-gutters">
+
+        <!-- Row 1 -->
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+    <div class="slds-card slds-p-around_medium">
+        <div class="slds-text-heading_small">Total Menus</div>
+        <p>Overview of menu availability</p>
+
+        <!-- Avatar + Status Badges -->
+        <div class="slds-grid slds-align_absolute-center slds-m-vertical_medium">
+            
+            <!-- Main Circle with Total -->
+            <div class="slds-avatar slds-avatar_circle slds-avatar_large"
+                 style="background: #d4f7dc; color: #0e7a0d; font-weight: bold; font-size: 1.2rem; width: 70px; height: 70px;">
+                <span class="slds-align_absolute-center" style="line-height: 70px;">{!v.totalMenus}</span>
+            </div>
+
+            <!-- Badges beside the circle -->
+            <div class="slds-m-left_medium">
+                <!-- Active Menus (Orange Badge) -->
+                <div style="background: #ffe3b3; color: #c26200; padding: 6px 14px; border-radius: 20px; margin-bottom: 6px; font-weight: bold;">
+                    Active: {!v.activeMenus}
+                </div>
+
+                <!-- Inactive Menus (Red Badge) -->
+                <div style="background: #f8d7da; color: #a30000; padding: 6px 14px; border-radius: 20px; font-weight: bold;">
+                    Inactive: {!v.inactiveMenus}
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-align_absolute-center">
+            <lightning:button label="View Details" variant="base"/>
+        </div>
+    </div>
+</div>
+
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+    <div class="slds-card slds-p-around_medium">
+        <div class="slds-text-heading_small">Menu Categorized</div>
+        <p>Menus categorized by active/inactive status</p>
+
+        <div class="slds-grid slds-align_absolute-center slds-m-vertical_medium">
+            
+            <!-- Circle: Total Menus with Categories -->
+            <div class="slds-avatar slds-avatar_circle slds-avatar_large"
+                 style="background: #e3f2fd; color: #0277bd; font-weight: bold; font-size: 1.2rem; width: 70px; height: 70px;">
+                <span class="slds-align_absolute-center" style="line-height: 70px;">
+                    {!v.totalCategories}
+                </span>
+            </div>
+
+            <!-- Badges for Active/Inactive -->
+            <div class="slds-m-left_medium">
+                <!-- Active Category Menus -->
+                <div style="background: #ffe3b3; color: #c26200; padding: 6px 14px; border-radius: 20px; margin-bottom: 6px; font-weight: bold;">
+                    Active: {!v.menusWithActiveCategories}
+                </div>
+
+                <!-- Inactive Category Menus -->
+                <div style="background: #f8d7da; color: #a30000; padding: 6px 14px; border-radius: 20px; font-weight: bold;">
+                    Inactive: {!v.menusWithInactiveCategories}
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-align_absolute-center">
+            <lightning:button label="View Accounts" variant="base"/>
+        </div>
+    </div>
+    
+</div>
+
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+    <div class="slds-card slds-p-around_medium">
+        <div class="slds-text-heading_small">Total Items Available</div>
+        <p>Total items available inclusive of all Menus</p>
+
+        <!-- Avatar + Tag Badges -->
+        <div class="slds-grid slds-align_absolute-center slds-m-vertical_medium">
+
+            <!-- Circle: Total Items -->
+            <div class="slds-avatar slds-avatar_circle slds-avatar_large"
+                 style="background: #e8f5e9; color: #2e7d32; font-weight: bold; font-size: 1.2rem; width: 70px; height: 70px;">
+                <span class="slds-align_absolute-center" style="line-height: 70px;">
+                    {!v.totalItems}
+                </span>
+            </div>
+
+            <!-- Tag Badges -->
+            <div class="slds-m-left_medium">
+                <aura:iteration items="{!v.tagList}" var="tagItem">
+                    <aura:if isTrue="{!tagItem.tag == 'Jain'}">
+                        <div style="background: #fff3cd; color: #856404; padding: 6px 14px; border-radius: 20px; margin-bottom: 6px; font-weight: bold;">
+                            {!tagItem.tag}: {!tagItem.count}
+                        </div>
+                    <aura:set attribute="else">
+                        <aura:if isTrue="{!tagItem.tag == 'Vegan'}">
+                            <div style="background: #d4edda; color: #155724; padding: 6px 14px; border-radius: 20px; margin-bottom: 6px; font-weight: bold;">
+                                {!tagItem.tag}: {!tagItem.count}
+                            </div>
+                        <aura:set attribute="else">
+                            <div style="background: #e2e3e5; color: #383d41; padding: 6px 14px; border-radius: 20px; margin-bottom: 6px; font-weight: bold;">
+                                {!tagItem.tag}: {!tagItem.count}
+                            </div>
+                        </aura:set>
+                        </aura:if>
+                    </aura:set>
+                    </aura:if>
+                </aura:iteration>
+            </div>
+        </div>
+
+        <div class="slds-align_absolute-center">
+            <lightning:button label="View Items" variant="base"/>
+        </div>
+    </div>
+</div>
+
+
+
+        <!-- Row 2 (Apply margin to create top spacing) -->
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" style="margin-top: 1rem;">
+            <div class="slds-card slds-p-around_medium">
+                <div class="slds-text-heading_small">Track Performance</div>
+                <p>Monitor key performance metrics</p>
+                <div class="slds-align_absolute-center slds-m-vertical_medium">
+                    <div class="slds-avatar slds-avatar_circle slds-avatar_large" style="background: #f3f2f2;"></div>
+                </div>
+                <div class="slds-align_absolute-center">
+                    <lightning:button label="View Metrics" variant="base"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" style="margin-top: 1rem;">
+            <div class="slds-card slds-p-around_medium">
+                <div class="slds-text-heading_small">Manage Leads</div>
+                <p>View and manage lead progress</p>
+                <div class="slds-align_absolute-center slds-m-vertical_medium">
+                    <div class="slds-avatar slds-avatar_circle slds-avatar_large" style="background: #f3f2f2;"></div>
+                </div>
+                <div class="slds-align_absolute-center">
+                    <lightning:button label="View Leads" variant="base"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3" style="margin-top: 1rem;">
+            <div class="slds-card slds-p-around_medium">
+                <div class="slds-text-heading_small">Customer Feedback</div>
+                <p>Check recent feedback and ratings</p>
+                <div class="slds-align_absolute-center slds-m-vertical_medium">
+                    <div class="slds-avatar slds-avatar_circle slds-avatar_large" style="background: #f3f2f2;"></div>
+                </div>
+                <div class="slds-align_absolute-center">
+                    <lightning:button label="View Feedback" variant="base"/>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+
+    
+    
+    
+    
+
+</aura:component>
